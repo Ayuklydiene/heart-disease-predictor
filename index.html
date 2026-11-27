@@ -1,95 +1,4 @@
-import math
-from starlette.applications import Starlette
-from starlette.responses import HTMLResponse, JSONResponse
-from starlette.routing import Route
-
-def predict_patient(d):
-    age = float(d.get('age', 50))
-    sex = float(d.get('sex', 1))
-    bp = float(d.get('blood_pressure', 125))
-    chol = float(d.get('cholesterol', 200))
-    bmi = float(d.get('bmi', 25.0))
-    smoker = float(d.get('smoker', 0))
-    diabetes = float(d.get('diabetes', 0))
-    fam_hist = float(d.get('family_history', 0))
-    activity = float(d.get('physical_activity', 2))
-    stress = float(d.get('stress_level', 5))
-
-    z = -0.15
-    z += (age - 52.0) * 0.025
-    z += 0.20 if sex == 1 else -0.15
-    z += (bp - 128.0) * 0.018
-    z += (chol - 210.0) * 0.008
-    z += (bmi - 26.0) * 0.035
-    z += 0.45 if smoker == 1 else -0.20
-    z += 0.40 if diabetes == 1 else -0.15
-    z += 0.35 if fam_hist == 1 else -0.10
-    z -= (activity - 2.0) * 0.15
-    z += (stress - 5.0) * 0.06
-
-    prob = 1.0 / (1.0 + math.exp(-max(min(z, 10.0), -10.0)))
-    pred = 1 if prob >= 0.5 else 0
-
-    reasons = []
-    if bp >= 130:
-        reasons.append(f"Elevated blood pressure ({int(bp)} mmHg)")
-    elif bp <= 120:
-        reasons.append(f"Normal blood pressure ({int(bp)} mmHg)")
-
-    if chol >= 220:
-        reasons.append(f"High cholesterol ({int(chol)} mg/dL)")
-    elif chol < 200:
-        reasons.append(f"Normal cholesterol ({int(chol)} mg/dL)")
-
-    if bmi >= 28.0:
-        reasons.append(f"High BMI ({bmi})")
-    elif bmi <= 24.5:
-        reasons.append(f"Healthy BMI ({bmi})")
-
-    if smoker == 1:
-        reasons.append("Active smoker")
-    else:
-        reasons.append("Non-smoker")
-
-    if diabetes == 1:
-        reasons.append("Pre-existing diabetes")
-    else:
-        reasons.append("No diabetes")
-
-    if fam_hist == 1:
-        reasons.append("Family history of heart disease")
-
-    if activity >= 3:
-        reasons.append("Active physical lifestyle")
-    elif activity <= 1:
-        reasons.append("Low/sedentary activity")
-
-    return pred, prob, reasons
-
-async def api_predict(request):
-    try:
-        data = await request.json()
-        pred, prob, reasons = predict_patient(data)
-        pct = round(prob * 100, 1)
-        response = JSONResponse({
-            "status": "success",
-            "prediction": pred,
-            "risk_percentage": pct,
-            "result_text": "Heart Disease: Positive" if pred == 1 else "Heart Disease: Negative",
-            "threshold_info": (
-                f"Calculated risk is {pct}% (50% or higher is Positive / High Risk of Heart Disease)."
-                if pred == 1 else
-                f"Calculated risk is {pct}% (Below 50% is Negative / Low Risk of Heart Disease)."
-            ),
-            "reasons": reasons
-        })
-        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-        return response
-    except Exception as e:
-        return JSONResponse({"status": "error", "message": str(e)}, status_code=400)
-
-async def homepage(request):
-    html = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -280,6 +189,7 @@ async def homepage(request):
                 <div id="riskScore" class="fs-5 fw-bold"></div>
             </div>
 
+            <!-- Percentage Threshold Explanation -->
             <div class="p-2 px-3 rounded mb-3" id="thresholdBox" style="font-size: 0.88rem; background: rgba(0,0,0,0.04);">
                 <span id="thresholdText" class="fw-semibold"></span>
                 <div class="text-muted small mt-1">
@@ -287,6 +197,7 @@ async def homepage(request):
                 </div>
             </div>
 
+            <!-- Key Factors -->
             <div class="small fw-bold text-secondary mb-1">Key Contributing Factors for this Patient:</div>
             <ul id="reasonsList" class="small text-muted ps-3 mb-0" style="font-size: 0.85rem; line-height: 1.5;"></ul>
         </div>
@@ -299,6 +210,64 @@ async def homepage(request):
 </div>
 
 <script>
+    function calculateClientRisk(d) {
+        const age = parseFloat(d.age || 50);
+        const sex = parseFloat(d.sex || 1);
+        const bp = parseFloat(d.blood_pressure || 125);
+        const chol = parseFloat(d.cholesterol || 200);
+        const bmi = parseFloat(d.bmi || 25.0);
+        const smoker = parseFloat(d.smoker || 0);
+        const diabetes = parseFloat(d.diabetes || 0);
+        const fam_hist = parseFloat(d.family_history || 0);
+        const activity = parseFloat(d.physical_activity || 2);
+        const stress = parseFloat(d.stress_level || 5);
+
+        let z = -0.15;
+        z += (age - 52.0) * 0.025;
+        z += sex === 1 ? 0.20 : -0.15;
+        z += (bp - 128.0) * 0.018;
+        z += (chol - 210.0) * 0.008;
+        z += (bmi - 26.0) * 0.035;
+        z += smoker === 1 ? 0.45 : -0.20;
+        z += diabetes === 1 ? 0.40 : -0.15;
+        z += fam_hist === 1 ? 0.35 : -0.10;
+        z -= (activity - 2.0) * 0.15;
+        z += (stress - 5.0) * 0.06;
+
+        const prob = 1.0 / (1.0 + Math.exp(-Math.max(Math.min(z, 10.0), -10.0)));
+        const pred = prob >= 0.5 ? 1 : 0;
+        const pct = Math.round(prob * 1000) / 10;
+
+        const reasons = [];
+        if (bp >= 130) reasons.push("Elevated blood pressure (" + Math.round(bp) + " mmHg)");
+        else if (bp <= 120) reasons.push("Normal blood pressure (" + Math.round(bp) + " mmHg)");
+
+        if (chol >= 220) reasons.push("High cholesterol (" + Math.round(chol) + " mg/dL)");
+        else if (chol < 200) reasons.push("Normal cholesterol (" + Math.round(chol) + " mg/dL)");
+
+        if (bmi >= 28.0) reasons.push("High BMI (" + bmi + ")");
+        else if (bmi <= 24.5) reasons.push("Healthy BMI (" + bmi + ")");
+
+        if (smoker === 1) reasons.push("Active smoker");
+        else reasons.push("Non-smoker");
+
+        if (diabetes === 1) reasons.push("Pre-existing diabetes");
+        else reasons.push("No diabetes");
+
+        if (fam_hist === 1) reasons.push("Family history of heart disease");
+
+        if (activity >= 3) reasons.push("Active physical lifestyle");
+        else if (activity <= 1) reasons.push("Low/sedentary activity");
+
+        return {
+            status: "success",
+            prediction: pred,
+            risk_percentage: pct,
+            result_text: pred === 1 ? "Heart Disease: Positive" : "Heart Disease: Negative",
+            reasons: reasons
+        };
+    }
+
     function fillPreset(type) {
         if (type === 'high') {
             document.getElementById('age').value = 68;
@@ -342,12 +311,21 @@ async def homepage(request):
             stress_level: parseFloat(document.getElementById('stress_level').value)
         };
 
-        const res = await fetch('/api/predict', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        const data = await res.json();
+        let data;
+        try {
+            const res = await fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (res.ok) {
+                data = await res.json();
+            } else {
+                data = calculateClientRisk(payload);
+            }
+        } catch (err) {
+            data = calculateClientRisk(payload);
+        }
 
         const box = document.getElementById('resultBox');
         const title = document.getElementById('resultTitle');
@@ -389,12 +367,3 @@ async def homepage(request):
 </script>
 </body>
 </html>
-"""
-    response = HTMLResponse(html)
-    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-    return response
-
-app = Starlette(debug=False, routes=[
-    Route("/", homepage),
-    Route("/api/predict", api_predict, methods=["POST"])
-])
