@@ -1,0 +1,190 @@
+{
+  "best_model": "Decision Tree",
+  "scaler": {
+    "age": {
+      "mean": 54.864,
+      "std": 14.300681941781658
+    },
+    "sex": {
+      "mean": 0.468,
+      "std": 0.498974949271003
+    },
+    "blood_pressure": {
+      "mean": 132.874,
+      "std": 26.392084495166348
+    },
+    "cholesterol": {
+      "mean": 221.5,
+      "std": 43.819744408200286
+    },
+    "bmi": {
+      "mean": 29.020400000000002,
+      "std": 6.394549541601816
+    },
+    "smoker": {
+      "mean": 0.532,
+      "std": 0.498974949271003
+    },
+    "diabetes": {
+      "mean": 0.474,
+      "std": 0.49932354240512233
+    },
+    "physical_activity": {
+      "mean": 2.048,
+      "std": 1.4204562647262322
+    },
+    "family_history": {
+      "mean": 0.478,
+      "std": 0.4995157655169654
+    },
+    "stress_level": {
+      "mean": 4.876,
+      "std": 2.5924166331822516
+    }
+  },
+  "feature_names": [
+    "age",
+    "sex",
+    "blood_pressure",
+    "cholesterol",
+    "bmi",
+    "smoker",
+    "diabetes",
+    "physical_activity",
+    "family_history",
+    "stress_level"
+  ],
+  "logistic_regression_weights": [
+    -0.11003258353395197,
+    0.047688889310834454,
+    -0.12271640356005707,
+    0.015501510567956515,
+    0.05752600766003187,
+    0.18764969225073247,
+    -0.012720887530525698,
+    0.09253066932531392,
+    0.005569479714384624,
+    0.0011458220444794998
+  ],
+  "logistic_regression_bias": 0.1304786665990543,
+  "feature_importances": {
+    "age": 0.11,
+    "sex": 0.0477,
+    "blood_pressure": 0.1227,
+    "cholesterol": 0.0155,
+    "bmi": 0.0575,
+    "smoker": 0.1876,
+    "diabetes": 0.0127,
+    "physical_activity": 0.0925,
+    "family_history": 0.0056,
+    "stress_level": 0.0011
+  },
+  "metrics": {
+    "Random Forest": {
+      "accuracy": 0.4545,
+      "precision": 0.493,
+      "recall": 0.6604,
+      "f1": 0.5645,
+      "roc_auc": 0.3884,
+      "confusion_matrix": [
+        [
+          10,
+          36
+        ],
+        [
+          18,
+          35
+        ]
+      ],
+      "cv_accuracy_mean": 0.4789,
+      "cv_f1_mean": 0.5654,
+      "cv_auc_mean": 0.4839
+    },
+    "Logistic Regression": {
+      "accuracy": 0.5354,
+      "precision": 0.5455,
+      "recall": 0.7925,
+      "f1": 0.6462,
+      "roc_auc": 0.5127,
+      "confusion_matrix": [
+        [
+          11,
+          35
+        ],
+        [
+          11,
+          42
+        ]
+      ],
+      "cv_accuracy_mean": 0.5064,
+      "cv_f1_mean": 0.5875,
+      "cv_auc_mean": 0.4849
+    },
+    "Gaussian Naive Bayes": {
+      "accuracy": 0.5152,
+      "precision": 0.5325,
+      "recall": 0.7736,
+      "f1": 0.6308,
+      "roc_auc": 0.5213,
+      "confusion_matrix": [
+        [
+          10,
+          36
+        ],
+        [
+          12,
+          41
+        ]
+      ],
+      "cv_accuracy_mean": 0.5038,
+      "cv_f1_mean": 0.5772,
+      "cv_auc_mean": 0.4711
+    },
+    "K-Nearest Neighbors (k=7)": {
+      "accuracy": 0.4747,
+      "precision": 0.507,
+      "recall": 0.6792,
+      "f1": 0.5806,
+      "roc_auc": 0.5365,
+      "confusion_matrix": [
+        [
+          11,
+          35
+        ],
+        [
+          17,
+          36
+        ]
+      ],
+      "cv_accuracy_mean": 0.4989,
+      "cv_f1_mean": 0.5641,
+      "cv_auc_mean": 0.5091
+    },
+    "Decision Tree": {
+      "accuracy": 0.5354,
+      "precision": 0.5402,
+      "recall": 0.8868,
+      "f1": 0.6714,
+      "roc_auc": 0.5215,
+      "confusion_matrix": [
+        [
+          6,
+          40
+        ],
+        [
+          6,
+          47
+        ]
+      ],
+      "cv_accuracy_mean": 0.5339,
+      "cv_f1_mean": 0.6003,
+      "cv_auc_mean": 0.5333
+    }
+  },
+  "dataset_summary": {
+    "total_samples": 500,
+    "positive_cases": 266,
+    "negative_cases": 234,
+    "prevalence_pct": 53.2
+  }
+}
